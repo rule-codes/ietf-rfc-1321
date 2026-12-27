@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 1321/IETF.RFC.1321.MD5.Hasher.swift keep unseen",
+    "digest": "c2cd461cb5f2803e-d8ea39d71cd178cb",
+    "claim": "safe",
+    "reason": "`unsafeLoad` needs the byte at `offset` to be inside `bytes`. The loop reads only while `offset < end`, `offset` starts at `start`, and `update(_:)`, the only caller, hands over a `start` of 0 or more and an `end` that is at most `bytes.byteCount`: `min(64 &- pending, count)` or `count`.",
+    "writer": 9729
+  },
+  {
+    "place": "Sources/IETF RFC 1321/IETF.RFC.1321.MD5.Hasher.swift compress unseen",
+    "digest": "51791ce025293f26-a0fc9e5dba51a8a9",
+    "claim": "safe",
+    "reason": "`unsafeLoadUnaligned` needs four bytes from its offset inside `bytes`. `word` is 0 to 15 in each branch of the `switch`, so the last byte read is `start &+ 63`. `update(_:)` calls only while `count &- offset >= 64`, and `compressBlock()` hands over the 64 bytes of `block` with a start of 0.",
+    "writer": 9729
+  }
+]

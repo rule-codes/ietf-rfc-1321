@@ -36,7 +36,7 @@ extension IETF.RFC.`1321`.MD5.Hasher {
 
     public mutating func update(_ bytes: borrowing Span.Raw) {
         let count = bytes.byteCount
-        length &+= UInt64(count)
+        length &+= UInt64(truncatingIfNeeded: count)
         var offset = 0
         if pending > 0 {
             offset = min(64 &- pending, count)
@@ -67,36 +67,37 @@ extension IETF.RFC.`1321`.MD5.Hasher {
                 case 2: last.c
                 default: last.d
                 }
-            bytes[index] = Byte(bitPattern: UInt8(truncatingIfNeeded: word >> UInt32(index % 4 &* 8)))
+            bytes[index] = Byte(bitPattern: UInt8(truncatingIfNeeded: word >> (index % 4 &* 8)))
         }
         return IETF.RFC.`1321`.Digest(bytes: bytes)
     }
 
     private mutating func keep(_ bytes: borrowing Span.Raw, from start: Int, to end: Int) {
-        for offset in start..<end {
-            block[pending] = unsafe bytes.unsafeLoad(fromByteOffset: offset, as: UInt8.self)
+        var offset = start
+        while offset < end {
+            block[pending & 63] = unsafe bytes.unsafeLoad(fromByteOffset: offset, as: UInt8.self)
             pending &+= 1
+            offset &+= 1
         }
     }
 
     private mutating func pad() {
-        let bits = length &* 8
-        block[pending] = 0x80
-        fill(from: pending &+ 1)
-        if pending >= 56 {
-            compressBlock()
-            fill(from: 0)
-        }
-        for index in 0..<8 {
-            block[56 &+ index] = UInt8(truncatingIfNeeded: bits >> UInt64(index &* 8))
-        }
-        compressBlock()
-    }
-
-    private mutating func fill(from start: Int) {
-        for index in start..<64 {
+        var index = pending & 63
+        let fits = index < 56
+        block[index] = 0x80
+        while index < 63 {
+            index += 1
             block[index] = 0
         }
+        if !fits {
+            compressBlock()
+            block = InlineArray(repeating: 0)
+        }
+        let bits = length &* 8
+        for index in 0..<8 {
+            block[56 + index] = UInt8(truncatingIfNeeded: bits >> (index &* 8))
+        }
+        compressBlock()
     }
 
     private mutating func compressBlock() {
@@ -131,7 +132,7 @@ extension IETF.RFC.`1321`.MD5.Hasher {
             }
             let input = unsafe bytes.unsafeLoadUnaligned(fromByteOffset: start &+ word &* 4, as: UInt32.self)
             let sum = w &+ mixed &+ input.littleEndian &+ sines[step]
-            let rotation = rotations[step / 16 &* 4 &+ step % 4]
+            let rotation = rotations[step / 16 * 4 + step % 4]
             (w, x, y, z) = (z, x &+ ((sum << rotation) | (sum >> (32 &- rotation))), x, y)
         }
         a &+= w

@@ -24,6 +24,24 @@
         }
 
         @Test
+        func `IETF.RFC.1321.MD5.digest(_:) of a span`() {
+            let text = [Byte](repeating: Byte(bitPattern: 0x61), count: 100)
+            Self.record("IETF.RFC.`1321`.MD5.digest(_: Span.Raw)", expected: 0) {
+                Benchmark.consume(unsafe IETF.RFC.`1321`.MD5.digest(text.span.bytes))
+            }
+        }
+
+        @Test
+        func `IETF.RFC.1321.MD5.Hasher.update(_:) of a span`() {
+            let text = [Byte](repeating: Byte(bitPattern: 0x61), count: 100)
+            var hasher = IETF.RFC.`1321`.MD5.Hasher()
+            Self.record("IETF.RFC.`1321`.MD5.Hasher.update(_: Span.Raw)", expected: 0) {
+                unsafe hasher.update(text.span.bytes)
+            }
+            Benchmark.consume(hasher.finalize())
+        }
+
+        @Test
         func `IETF.RFC.1321.Digest.span`() {
             let digest = IETF.RFC.`1321`.MD5.digest([])
             Self.record("IETF.RFC.`1321`.Digest.span", expected: 0) {

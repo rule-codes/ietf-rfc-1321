@@ -24,7 +24,7 @@ extension IETF.RFC.`1321`.Digest {
 extension IETF.RFC.`1321`.Digest: Equatable {
     public static func == (lhs: Self, rhs: Self) -> Bool {
         var difference: UInt8 = 0
-        for index in lhs.bytes.indices {
+        for index in 0..<16 {
             difference |= lhs.bytes[index].bitPattern ^ rhs.bytes[index].bitPattern
         }
         return difference == 0
@@ -42,26 +42,23 @@ extension IETF.RFC.`1321`.Digest: Hashable {
 extension IETF.RFC.`1321`.Digest {
 
     public var hex: String {
-        String(unsafeUninitializedCapacity: 32) { buffer in
-            for index in bytes.indices {
-                let byte = bytes[index].bitPattern
-                unsafe buffer[index &* 2] = Self.digit(byte >> 4)
-                unsafe buffer[index &* 2 &+ 1] = Self.digit(byte & 0x0f)
-            }
-            return 32
+        var digits = InlineArray<32, UInt8>(repeating: 0)
+        for index in 0..<16 {
+            let byte = bytes[index].bitPattern
+            digits[index * 2] = Self.digit(byte >> 4)
+            digits[index * 2 + 1] = Self.digit(byte & 0x0f)
         }
+        return String(copying: unsafe UTF8Span(unchecked: digits.span, isKnownASCII: true))
     }
 
     public init?(hex: String) {
-        let digits = hex.utf8
-        guard digits.count == 32 else { return nil }
+        var digits = hex.utf8.makeIterator()
         var bytes = InlineArray<16, Byte>(repeating: Byte(bitPattern: 0))
-        var position = 0
-        for digit in digits {
-            guard let value = Self.value(digit) else { return nil }
-            bytes[position / 2] = Byte(bitPattern: bytes[position / 2].bitPattern << 4 | value)
-            position &+= 1
+        for index in bytes.indices {
+            guard let high = digits.next().flatMap(Self.value), let low = digits.next().flatMap(Self.value) else { return nil }
+            bytes[index] = Byte(bitPattern: high << 4 | low)
         }
+        guard digits.next() == nil else { return nil }
         self.init(bytes: bytes)
     }
 

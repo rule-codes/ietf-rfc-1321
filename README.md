@@ -1,19 +1,17 @@
 # ietf-rfc-1321
 
+An independent implementation of IETF RFC 1321. Not affiliated with, endorsed by or certified by the IETF.
+
 RFC 1321: the MD5 digest, for old formats only and unfit for security.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/ietf-rfc-1321", branch: "main")`
 - `.product(name: "IETF RFC 1321", package: "ietf-rfc-1321")`
-
-Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
-
-`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 

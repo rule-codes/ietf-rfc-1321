@@ -34,7 +34,7 @@ struct `IETF.RFC.1321.MD5 Tests` {
 
     @Test(arguments: suite)
     func `The seven texts of appendix A.5 have the digests the RFC states`(_ vector: (String, String)) {
-        #expect(IETF.RFC.`1321`.MD5.digest(vector.0.utf8.map(Byte.init(_:))).hex == vector.1)
+        #expect(IETF.RFC.`1321`.MD5.digest([Byte](bitPatterns: vector.0.utf8)).hex == vector.1)
         #expect(IETF.RFC.`1321`.MD5.digest(vector.0.utf8.span.bytes).hex == vector.1)
     }
 
